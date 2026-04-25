@@ -27,81 +27,10 @@ def get_all_iam_policies(target_aws_profile):
             return [item]
 
     def get_role_policies(role):
-        role_name = role["RoleName"]
-        statements = []
-
-        # Get statetments for inline policies attached to the role
-        response = iam.list_role_policies(RoleName=role_name)
-        for policy_name in response["PolicyNames"]:
-            statement = iam.get_role_policy(RoleName=role_name, PolicyName=policy_name)["PolicyDocument"]["Statement"]
-            statements += ensure_list(statement)
-
-        # Get statements for managed policies attached to the role
-        response = iam.list_attached_role_policies(RoleName=role_name)
-        for policy in response["AttachedPolicies"]:
-            policy_arn = policy["PolicyArn"]
-            policy_name = policy_arn.split(":")[-1]
-            version_id = iam.get_policy(PolicyArn=policy_arn)["Policy"]["DefaultVersionId"]
-            statement = iam.get_policy_version(PolicyArn=policy_arn, VersionId=version_id)["PolicyVersion"]["Document"][
-                "Statement"
-            ]
-            statements += ensure_list(statement)
-
-        role_output = enumerate_actions_resources_for_statements(statements)
-
-        # Save policies to file
-        output_file = os.path.join(roles_output_dir, f"{role_name}.json")
-        with open(output_file, "w") as f:
-            json.dump(role_output, f)
+        pass
 
     def get_user_policies(user):
-        user_name = user["UserName"]
-        statements = []
-
-        # Get stetaments for inline policies attached to the user
-        response = iam.list_user_policies(UserName=user_name)
-        for policy_name in response["PolicyNames"]:
-            statement = iam.get_user_policy(UserName=user_name, PolicyName=policy_name)["PolicyDocument"]["Statement"]
-            statements += ensure_list(statement)
-
-        # Get  statements for managed policies attached to the user
-        response = iam.list_attached_user_policies(UserName=user_name)
-        for policy in response["AttachedPolicies"]:
-            policy_arn = policy["PolicyArn"]
-            policy_name = policy_arn.split(":")[-1]
-            version_id = iam.get_policy(PolicyArn=policy_arn)["Policy"]["DefaultVersionId"]
-            statement = iam.get_policy_version(PolicyArn=policy_arn, VersionId=version_id)["PolicyVersion"]["Document"][
-                "Statement"
-            ]
-            statements += ensure_list(statement)
-
-        # Get statements for managed policies attached to the user's groups
-        response = iam.list_groups_for_user(UserName=user_name)
-        for group in response["Groups"]:
-            group_name = group["GroupName"]
-            # Inline policies on the group
-            inline_resp = iam.list_group_policies(GroupName=group_name)
-            for policy_name in inline_resp["PolicyNames"]:
-                statement = iam.get_group_policy(GroupName=group_name, PolicyName=policy_name)["PolicyDocument"][
-                    "Statement"
-                ]
-                statements += ensure_list(statement)
-
-            response = iam.list_attached_group_policies(GroupName=group_name)
-            for policy in response["AttachedPolicies"]:
-                policy_arn = policy["PolicyArn"]
-                policy_name = policy_arn.split(":")[-1]
-                version_id = iam.get_policy(PolicyArn=policy_arn)["Policy"]["DefaultVersionId"]
-                statement = iam.get_policy_version(PolicyArn=policy_arn, VersionId=version_id)["PolicyVersion"][
-                    "Document"
-                ]["Statement"]
-                statements += ensure_list(statement)
-        user_output = enumerate_actions_resources_for_statements(statements)
-
-        # Save policies to file
-        output_file = os.path.join(users_output_dir, f"{user_name}.json")
-        with open(output_file, "w") as f:
-            json.dump(user_output, f)
+        pass
 
     if target_aws_profile:
         session = boto3.Session(profile_name=target_aws_profile)

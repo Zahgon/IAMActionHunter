@@ -9,17 +9,12 @@ class ExtendedStatement(Statement):
     @property
     def notresources(self):
         # If the statement has NotResource, add a notresources attribute to the PU statement object
-        if "NotResource" in self.statement:
-            if isinstance(self.statement.get("NotResource"), str):
-                return set([self.statement.get("NotResource")])
-            return set(self.statement.get("NotResource"))
-        else:
-            return set()
+        pass
 
     @property
     def conditions(self):
         # Add a conditions attribute to the PU statement object
-        return self.statement.get("Condition") or {}
+        pass
 
 
 def convert_sets_to_lists(obj):
